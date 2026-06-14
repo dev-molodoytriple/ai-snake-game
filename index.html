@@ -1,0 +1,1094 @@
+<div class="sn-game">
+  <!-- Фоновые элементы - множество случайных кругов -->
+  <div class="sn-game__bg-elements" id="js-bg-elements"></div>
+
+  <div class="sn-container">
+    <header class="sn-header">
+      <button id="js-info-btn" class="sn-glass sn-btn-round" title="Info">i</button>
+      <h1 class="sn-title">SNAKE</h1>
+      <button id="js-music-toggle" class="sn-glass sn-btn-round" title="Toggle Music">🔇</button>
+    </header>
+
+    <main class="sn-main">
+      <canvas id="js-snake-canvas" width="400" height="400"></canvas>
+      <div class="sn-score">SCORE: <span id="js-score-val">0</span></div>
+      <div class="sn-record">РЕКОРД: <span id="js-record-val">0</span></div>
+      <div class="sn-beta-warning">⚠️ ТЕСТИРОВАНИЕ | ВОЗМОЖНЫ БАГИ СО ЗВУКОМ ⚠️</div>
+    </main>
+
+    <footer class="sn-footer">
+      <div class="sn-glass sn-difficulty">
+        <button class="sn-diff-btn active" data-speed="180">ЛЕГКО</button>
+        <button class="sn-diff-btn" data-speed="100">НОРМАЛЬНО</button>
+        <button class="sn-diff-btn" data-speed="50">СЛОЖНО</button>
+      </div>
+      <div class="sn-actions">
+        <button id="js-pause-btn" class="sn-glass sn-action-btn">ПАУЗА</button>
+        <button id="js-reset-btn" class="sn-glass sn-action-btn">ЗАНОВО</button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="sn-modal" id="js-info-modal">
+    <div class="sn-modal-overlay"></div>
+    <div class="sn-glass sn-modal-content">
+      <h2 class="sn-accent">SNAKE v1.0 Web-Version</h2>
+      <div class="sn-modal-body">
+        <div class="sn-left-align">
+          <p>Developer: MolodoyTriple a.k.a gothic rapper</p>
+          <p>Audio Engine: Native Web Audio API</p>
+          <p>Label: AMBULANCE 99.2</p>
+        </div>
+        <p class="sn-beta-note">⚠️ Бета-версия: звук может работать нестабильно ⚠️</p>
+        
+        <div class="sn-controls-info">
+          <h3 class="sn-controls-title">🎮 УПРАВЛЕНИЕ</h3>
+          <div class="sn-controls-grid">
+            <div class="sn-control-item">
+              <span class="sn-control-key">↑ ↓ ← →</span>
+              <span class="sn-control-desc">Клавиши клавиатуры</span>
+            </div>
+            <div class="sn-control-item">
+              <span class="sn-control-key">👆 СВАЙПЫ</span>
+              <span class="sn-control-desc">Проведите по экрану</span>
+            </div>
+            <div class="sn-control-item">
+              <span class="sn-control-key">⏸️ ПАУЗА</span>
+              <span class="sn-control-desc">Кнопка или клавиша Space</span>
+            </div>
+            <div class="sn-control-item">
+              <span class="sn-control-key">🎵 МУЗЫКА</span>
+              <span class="sn-control-desc">Кнопка 🔇/🔊 в шапке</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button id="js-close-modal" class="sn-glass sn-action-btn">ЗАКРЫТЬ</button>
+    </div>
+  </div>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Press+Start+2P&family=Share+Tech+Mono&display=swap');
+    
+    .sn-game, .sn-game * { box-sizing: border-box; }
+    .sn-game { 
+      width: 100%; 
+      min-height: 800px; 
+      padding: 40px 20px; 
+      background: radial-gradient(circle at center, #0a1a0a 0%, #000 100%); 
+      font-family: 'Orbitron', 'Courier New', monospace; 
+      color: #fff; 
+      overflow: hidden; 
+      display: flex; 
+      flex-direction: column; 
+      align-items: center; 
+      position: relative; 
+    }
+    
+    .sn-title { 
+      font-family: 'Press Start 2P', 'Orbitron', monospace;
+      font-size: 28px; 
+      margin: 0; 
+      opacity: 0.9;
+      letter-spacing: 4px;
+      text-shadow: 0 0 10px #00ff3c, 0 0 20px #00ff3c;
+    }
+    
+    .sn-action-btn, .sn-diff-btn, .sn-score, .sn-record { 
+      text-transform: uppercase; 
+      letter-spacing: 2px; 
+      font-weight: 700;
+      font-family: 'Orbitron', monospace;
+    }
+    
+    .sn-score {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: 3px;
+      text-align: center;
+      margin-top: 10px;
+      color: #00ff3c;
+    }
+    
+    .sn-record {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      font-weight: normal;
+      letter-spacing: 2px;
+      text-align: center;
+      margin-top: 5px;
+      color: #666666;
+    }
+    
+    .sn-beta-warning {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: #ff0000;
+      text-align: center;
+      margin-top: 10px;
+      letter-spacing: 1px;
+      animation: blink 1.5s infinite;
+      text-shadow: 0 0 5px rgba(255,0,0,0.5);
+      background: rgba(0,0,0,0.7);
+      padding: 5px;
+      border-radius: 10px;
+      backdrop-filter: blur(4px);
+    }
+    
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    
+    .sn-game__bg-elements { 
+      position: absolute; 
+      inset: 0; 
+      pointer-events: none; 
+      z-index: 0; 
+      overflow: hidden;
+    }
+    
+    .sn-bg-circle {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: floatRandom linear infinite;
+    }
+    
+    @keyframes floatRandom {
+      0% {
+        transform: translate(0, 0) rotate(0deg);
+      }
+      25% {
+        transform: translate(var(--tx1, 30px), var(--ty1, -30px)) rotate(90deg);
+      }
+      50% {
+        transform: translate(var(--tx2, -20px), var(--ty2, 40px)) rotate(180deg);
+      }
+      75% {
+        transform: translate(var(--tx3, 40px), var(--ty3, -20px)) rotate(270deg);
+      }
+      100% {
+        transform: translate(0, 0) rotate(360deg);
+      }
+    }
+    
+    .sn-container { position: relative; z-index: 2; width: 100%; max-width: 400px; }
+    
+    .sn-glass { 
+      background: rgba(255, 255, 255, 0.03); 
+      backdrop-filter: blur(15px); 
+      border: 1px solid rgba(255, 255, 255, 0.1); 
+      border-radius: 33px; 
+    }
+    
+    .sn-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+    
+    .sn-btn-round { 
+      width: 55px; 
+      height: 55px; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      cursor: pointer; 
+      border: none; 
+      color: #00ff3c; 
+      font-family: 'Press Start 2P', monospace;
+      font-size: 24px; 
+      transition: 0.2s; 
+      background: rgba(255, 255, 255, 0.05);
+    }
+    
+    .sn-btn-round:active { transform: scale(0.9); }
+    
+    canvas { 
+      background: #000; 
+      border-radius: 20px; 
+      width: 100%; 
+      border: 4px solid #1a1a1a;
+      cursor: pointer;
+      touch-action: none;
+    }
+    
+    .sn-footer { margin-top: 20px; display: flex; flex-direction: column; gap: 15px; }
+    
+    .sn-difficulty { display: flex; padding: 5px; }
+    
+    .sn-diff-btn { 
+      flex: 1; 
+      padding: 10px; 
+      background: transparent; 
+      border: none; 
+      color: #fff; 
+      cursor: pointer; 
+      font-size: 12px; 
+      transition: 0.3s;
+      font-weight: bold;
+    }
+    
+    .sn-diff-btn.active { 
+      background: rgba(0, 255, 60, 0.2); 
+      border-radius: 28px; 
+      color: #00ff3c;
+      text-shadow: 0 0 5px #00ff3c;
+    }
+    
+    .sn-actions { display: flex; gap: 15px; }
+    
+    .sn-action-btn { 
+      flex: 1; 
+      padding: 15px; 
+      border: none; 
+      color: #fff; 
+      cursor: pointer; 
+      background: rgba(0,0,0,0.3); 
+      transition: 0.2s;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    
+    .sn-action-btn:active { background: rgba(0,255,60,0.2); }
+    
+    .sn-modal { 
+      position: fixed; 
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      z-index: 1000; 
+      opacity: 0; 
+      visibility: hidden; 
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+    
+    .sn-modal.is-open { 
+      opacity: 1; 
+      visibility: visible;
+      pointer-events: auto;
+    }
+    
+    .sn-modal-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: -1;
+    }
+    
+    .sn-modal-content { 
+      position: relative;
+      padding: 40px 30px; 
+      text-align: center; 
+      width: 90%; 
+      max-width: 500px; 
+      min-height: auto;
+      display: flex; 
+      flex-direction: column; 
+      justify-content: center; 
+      align-items: center; 
+      gap: 25px;
+      margin: auto;
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+      z-index: 1;
+    }
+    
+    .sn-modal.is-open .sn-modal-content {
+      transform: scale(1);
+    }
+    
+    .sn-accent { 
+      color: #00ff3c; 
+      margin-bottom: 10px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 18px;
+      text-shadow: 0 0 10px #00ff3c;
+    }
+    
+    .sn-left-align {
+      text-align: left;
+    }
+    
+    .sn-modal-body p {
+      margin: 8px 0;
+      font-size: 14px;
+    }
+    
+    .sn-left-align p {
+      margin: 8px 0;
+    }
+    
+    .sn-beta-note {
+      color: #ff4444 !important;
+      font-size: 11px !important;
+      margin-top: 10px !important;
+      font-family: 'Press Start 2P', monospace !important;
+      background: rgba(255,0,0,0.1);
+      padding: 5px;
+      border-radius: 5px;
+      text-align: center;
+    }
+    
+    .sn-controls-info {
+      margin-top: 15px;
+      padding: 15px;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 15px;
+      width: 100%;
+    }
+    
+    .sn-controls-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+      color: #00ff3c;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+    
+    .sn-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      text-align: left;
+    }
+    
+    .sn-control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 8px;
+      background: rgba(0, 255, 60, 0.05);
+      border-radius: 8px;
+      border-left: 3px solid #00ff3c;
+    }
+    
+    .sn-control-key {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      color: #00ff3c;
+      font-weight: bold;
+    }
+    
+    .sn-control-desc {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: #ccc;
+    }
+    
+    @media (max-width: 768px) {
+      .sn-game::after {
+        content: "👆 СВАЙПАЙ ПО ЭКРАНУ 👆";
+        position: fixed;
+        bottom: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: 'Press Start 2P', monospace;
+        font-size: 8px;
+        color: rgba(0, 255, 60, 0.3);
+        pointer-events: none;
+        z-index: 1000;
+        white-space: nowrap;
+        animation: pulse 2s infinite;
+      }
+      
+      @keyframes pulse {
+        0%, 100% { opacity: 0.3; }
+        50% { opacity: 0.8; }
+      }
+      
+      .sn-modal-content {
+        padding: 30px 20px;
+        max-width: 95%;
+      }
+      
+      .sn-controls-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .sn-beta-warning {
+        font-size: 6px;
+      }
+      
+      .sn-record {
+        font-size: 10px;
+      }
+    }
+  </style>
+
+  <script>
+    (function() {
+      // --- Генерация фоновых кругов ---
+      function generateBackgroundCircles() {
+        const container = document.getElementById('js-bg-elements');
+        if (!container) return;
+        
+        container.innerHTML = '';
+        const numCircles = 50 + Math.floor(Math.random() * 30);
+        
+        for (let i = 0; i < numCircles; i++) {
+          const circle = document.createElement('div');
+          circle.className = 'sn-bg-circle';
+          
+          const size = 20 + Math.random() * 200;
+          const x = Math.random() * 100;
+          const y = Math.random() * 100;
+          const opacity = 0.02 + Math.random() * 0.08;
+          const borderWidth = 1 + Math.random() * 3;
+          const animationDuration = 15 + Math.random() * 25;
+          const animationDelay = Math.random() * 10;
+          
+          const tx1 = (Math.random() - 0.5) * 100;
+          const ty1 = (Math.random() - 0.5) * 100;
+          const tx2 = (Math.random() - 0.5) * 100;
+          const ty2 = (Math.random() - 0.5) * 100;
+          const tx3 = (Math.random() - 0.5) * 100;
+          const ty3 = (Math.random() - 0.5) * 100;
+          
+          circle.style.cssText = `
+            width: ${size}px;
+            height: ${size}px;
+            left: ${x}%;
+            top: ${y}%;
+            border: ${borderWidth}px solid rgba(0, 255, 60, ${opacity});
+            animation-duration: ${animationDuration}s;
+            animation-delay: ${animationDelay}s;
+            --tx1: ${tx1}px;
+            --ty1: ${ty1}px;
+            --tx2: ${tx2}px;
+            --ty2: ${ty2}px;
+            --tx3: ${tx3}px;
+            --ty3: ${ty3}px;
+          `;
+          
+          container.appendChild(circle);
+        }
+      }
+      
+      generateBackgroundCircles();
+      
+      // --- Рекорд (localStorage) ---
+      let highScore = localStorage.getItem('snakeHighScore') ? parseInt(localStorage.getItem('snakeHighScore')) : 0;
+      const recordSpan = document.getElementById('js-record-val');
+      if (recordSpan) recordSpan.textContent = highScore;
+      
+      function updateHighScore(score) {
+        if (score > highScore) {
+          highScore = score;
+          localStorage.setItem('snakeHighScore', highScore);
+          if (recordSpan) recordSpan.textContent = highScore;
+          return true;
+        }
+        return false;
+      }
+      
+      // --- Web Audio Engine ---
+      let audioCtx = null;
+      let masterGain = null;
+      let musicPlaying = false;
+      let animationId = null;
+      
+      let currentStep = 0;
+      let filterNode = null;
+      
+      const bassPattern = [
+        { note: 55, length: 0.5 }, { note: 55, length: 0.5 },
+        { note: 62, length: 0.5 }, { note: 55, length: 0.5 },
+        { note: 65, length: 0.5 }, { note: 55, length: 0.5 },
+        { note: 62, length: 0.5 }, { note: 55, length: 0.5 }
+      ];
+      
+      const arpPattern = [
+        72, 79, 74, 81, 76, 83, 77, 84,
+        76, 83, 72, 79, 74, 81, 77, 84
+      ];
+
+      function initAudio() {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          masterGain = audioCtx.createGain();
+          masterGain.connect(audioCtx.destination);
+          masterGain.gain.value = 0.25;
+          
+          filterNode = audioCtx.createBiquadFilter();
+          filterNode.type = 'lowpass';
+          filterNode.frequency.value = 800;
+          filterNode.Q.value = 5;
+          filterNode.connect(masterGain);
+        }
+      }
+
+      let droneOsc = null;
+      let droneGain = null;
+      
+      function startDrone() {
+        if (!audioCtx || droneOsc) return;
+        
+        droneOsc = audioCtx.createOscillator();
+        droneGain = audioCtx.createGain();
+        const droneFilter = audioCtx.createBiquadFilter();
+        
+        droneOsc.type = 'sine';
+        droneOsc.frequency.value = 48;
+        droneFilter.type = 'lowpass';
+        droneFilter.frequency.value = 200;
+        droneFilter.Q.value = 8;
+        
+        droneGain.gain.value = 0.08;
+        
+        droneOsc.connect(droneFilter);
+        droneFilter.connect(droneGain);
+        droneGain.connect(filterNode);
+        
+        droneOsc.start();
+      }
+      
+      function stopDrone() {
+        if (droneGain) {
+          droneGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
+          setTimeout(() => {
+            if (droneOsc) {
+              droneOsc.stop();
+              droneOsc = null;
+            }
+          }, 500);
+        }
+      }
+
+      function playBassNote(freq, duration) {
+        if (!audioCtx || !musicPlaying) return;
+        
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const bassFilter = audioCtx.createBiquadFilter();
+        
+        osc.type = 'sawtooth';
+        osc.frequency.value = freq;
+        bassFilter.type = 'lowpass';
+        bassFilter.frequency.value = 200;
+        bassFilter.Q.value = 3;
+        
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        
+        osc.connect(bassFilter);
+        bassFilter.connect(gain);
+        gain.connect(filterNode);
+        
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      }
+
+      function playArpNote(note) {
+        if (!audioCtx || !musicPlaying) return;
+        
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        
+        osc.type = 'triangle';
+        osc.frequency.value = note;
+        
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+        
+        osc.connect(gain);
+        gain.connect(filterNode);
+        
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.15);
+      }
+
+      let drumStep = 0;
+      function playDrums() {
+        if (!audioCtx || !musicPlaying) return;
+        
+        if (drumStep % 4 === 0) {
+          const kick = audioCtx.createOscillator();
+          const kickGain = audioCtx.createGain();
+          kick.type = 'sine';
+          kick.frequency.setValueAtTime(60, audioCtx.currentTime);
+          kick.frequency.exponentialRampToValueAtTime(30, audioCtx.currentTime + 0.1);
+          kickGain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+          kickGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+          kick.connect(kickGain);
+          kickGain.connect(filterNode);
+          kick.start();
+          kick.stop(audioCtx.currentTime + 0.15);
+        }
+        
+        if (drumStep % 8 === 4) {
+          const snare = audioCtx.createOscillator();
+          const snareGain = audioCtx.createGain();
+          const noise = audioCtx.createBufferSource();
+          const noiseGain = audioCtx.createGain();
+          
+          snare.type = 'triangle';
+          snare.frequency.value = 180;
+          snareGain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+          snareGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+          
+          const bufferSize = 4096;
+          const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const output = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+          noise.buffer = noiseBuffer;
+          noise.loop = true;
+          noiseGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          noiseGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+          
+          snare.connect(snareGain);
+          noise.connect(noiseGain);
+          snareGain.connect(filterNode);
+          noiseGain.connect(filterNode);
+          
+          snare.start();
+          noise.start();
+          snare.stop(audioCtx.currentTime + 0.1);
+          noise.stop(audioCtx.currentTime + 0.08);
+        }
+        
+        if (drumStep % 2 === 0 || Math.random() > 0.6) {
+          const hat = audioCtx.createOscillator();
+          const hatGain = audioCtx.createGain();
+          hat.type = 'square';
+          hat.frequency.value = 2000 + Math.random() * 1000;
+          hatGain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+          hatGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+          hat.connect(hatGain);
+          hatGain.connect(filterNode);
+          hat.start();
+          hat.stop(audioCtx.currentTime + 0.04);
+        }
+        
+        drumStep++;
+      }
+
+      let lastStepTime = 0;
+      const stepDuration = 0.125;
+      
+      function musicLoop() {
+        if (!musicPlaying || !audioCtx) return;
+        
+        const now = audioCtx.currentTime;
+        
+        while (lastStepTime < now + stepDuration) {
+          const bassNote = bassPattern[currentStep % bassPattern.length];
+          if (bassNote) playBassNote(bassNote.note, bassNote.length);
+          
+          if (currentStep % 2 === 0) {
+            const arpNote = arpPattern[(currentStep / 2) % arpPattern.length];
+            if (arpNote) playArpNote(arpNote);
+          }
+          
+          playDrums();
+          
+          if (Math.random() > 0.85) {
+            const glitch = audioCtx.createOscillator();
+            const glitchGain = audioCtx.createGain();
+            glitch.type = 'sawtooth';
+            glitch.frequency.value = 200 + Math.random() * 800;
+            glitchGain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+            glitchGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.03);
+            glitch.connect(glitchGain);
+            glitchGain.connect(filterNode);
+            glitch.start();
+            glitch.stop(audioCtx.currentTime + 0.03);
+          }
+          
+          lastStepTime += stepDuration;
+          currentStep++;
+        }
+        
+        animationId = requestAnimationFrame(musicLoop);
+      }
+
+      function startMusic() {
+        if (!audioCtx) return;
+        if (animationId) cancelAnimationFrame(animationId);
+        
+        currentStep = 0;
+        drumStep = 0;
+        lastStepTime = audioCtx.currentTime;
+        
+        startDrone();
+        musicLoop();
+      }
+
+      function stopMusic() {
+        musicPlaying = false;
+        if (animationId) {
+          cancelAnimationFrame(animationId);
+          animationId = null;
+        }
+        stopDrone();
+      }
+
+      function playTone(freqStart, freqEnd, duration, type, volume = 0.15) {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, audioCtx.currentTime);
+        if (freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, audioCtx.currentTime + duration);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      }
+
+      function playEatSound() {
+        if (!audioCtx) return;
+        
+        const noise = audioCtx.createBufferSource();
+        const noiseGain = audioCtx.createGain();
+        const bufferSize = 2048;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+        noise.buffer = noiseBuffer;
+        noiseGain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+        noise.connect(noiseGain);
+        noiseGain.connect(masterGain);
+        noise.start();
+        noise.stop(audioCtx.currentTime + 0.1);
+        
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.1);
+      }
+      
+      function playDeathSound() {
+        if (!audioCtx) return;
+        
+        const kick = audioCtx.createOscillator();
+        const kickGain = audioCtx.createGain();
+        kick.type = 'sine';
+        kick.frequency.setValueAtTime(80, audioCtx.currentTime);
+        kick.frequency.exponentialRampToValueAtTime(30, audioCtx.currentTime + 0.3);
+        kickGain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        kickGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+        kick.connect(kickGain);
+        kickGain.connect(masterGain);
+        kick.start();
+        kick.stop(audioCtx.currentTime + 0.4);
+        
+        const noise = audioCtx.createBufferSource();
+        const noiseGain = audioCtx.createGain();
+        const bufferSize = 4096;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+        noise.buffer = noiseBuffer;
+        noiseGain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+        noise.connect(noiseGain);
+        noiseGain.connect(masterGain);
+        noise.start();
+        noise.stop(audioCtx.currentTime + 0.25);
+        
+        const siren = audioCtx.createOscillator();
+        const sirenGain = audioCtx.createGain();
+        siren.type = 'sawtooth';
+        siren.frequency.setValueAtTime(400, audioCtx.currentTime);
+        siren.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+        sirenGain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        sirenGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+        siren.connect(sirenGain);
+        sirenGain.connect(masterGain);
+        siren.start();
+        siren.stop(audioCtx.currentTime + 0.35);
+      }
+
+      const sfx = {
+        diff: () => {
+          if (!audioCtx) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.08);
+          gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.1);
+        },
+        
+        pause: () => {
+          if (!audioCtx) return;
+          
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(420, audioCtx.currentTime + 0.05);
+          osc.frequency.setValueAtTime(440, audioCtx.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.2);
+          
+          const decay = audioCtx.createOscillator();
+          const decayGain = audioCtx.createGain();
+          decay.type = 'sine';
+          decay.frequency.value = 220;
+          decayGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          decayGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+          decay.connect(decayGain);
+          decayGain.connect(masterGain);
+          decay.start();
+          decay.stop(audioCtx.currentTime + 0.15);
+        },
+        
+        reset: () => {
+          if (!audioCtx) return;
+          
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(330, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(660, audioCtx.currentTime + 0.15);
+          gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.2);
+          
+          const osc2 = audioCtx.createOscillator();
+          const gain2 = audioCtx.createGain();
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(440, audioCtx.currentTime);
+          osc2.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.12);
+          gain2.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain2.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+          osc2.connect(gain2);
+          gain2.connect(masterGain);
+          osc2.start();
+          osc2.stop(audioCtx.currentTime + 0.15);
+        },
+        
+        ui: () => playTone(800, 1000, 0.05, 'sine', 0.08),
+        
+        gameOver: () => playDeathSound(),
+        
+        eat: () => playEatSound()
+      };
+
+      // DOM Interaction
+      const canvas = document.getElementById('js-snake-canvas');
+      const ctx = canvas.getContext('2d');
+      const scoreVal = document.getElementById('js-score-val');
+      const modal = document.getElementById('js-info-modal');
+      const musicToggle = document.getElementById('js-music-toggle');
+      
+      function updateMusicIcon() {
+        if (musicPlaying) {
+          musicToggle.textContent = '🔊';
+          musicToggle.title = 'Выключить музыку';
+        } else {
+          musicToggle.textContent = '🔇';
+          musicToggle.title = 'Включить музыку';
+        }
+      }
+
+      document.getElementById('js-info-btn').onclick = () => { 
+        initAudio(); 
+        sfx.ui(); 
+        modal.classList.add('is-open'); 
+      };
+      
+      document.getElementById('js-close-modal').onclick = () => { 
+        sfx.ui(); 
+        modal.classList.remove('is-open'); 
+      };
+      
+      document.querySelector('.sn-modal-overlay').onclick = () => {
+        modal.classList.remove('is-open');
+      };
+      
+      document.getElementById('js-music-toggle').onclick = () => {
+        initAudio();
+        sfx.ui();
+        if (!musicPlaying) {
+          musicPlaying = true;
+          startMusic();
+        } else {
+          musicPlaying = false;
+          stopMusic();
+        }
+        updateMusicIcon();
+      };
+
+      document.getElementById('js-pause-btn').onclick = () => { sfx.pause(); isPaused = !isPaused; };
+      document.getElementById('js-reset-btn').onclick = () => { sfx.reset(); resetGame(); };
+      
+      document.querySelectorAll('.sn-diff-btn').forEach(btn => {
+        btn.onclick = () => {
+          sfx.diff();
+          document.querySelectorAll('.sn-diff-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          gameInterval = parseInt(btn.dataset.speed);
+          resetGame();
+        };
+      });
+
+      // Game Logic
+      let snake = [{x: 10, y: 10}], food = {x: 5, y: 5}, dx = 1, dy = 0, score = 0, gameInterval = 180, gameLoop, isPaused = false;
+
+      function generateValidFood() {
+        let newFood;
+        let isOnSnake;
+        do {
+          newFood = {x: Math.floor(Math.random()*20), y: Math.floor(Math.random()*20)};
+          isOnSnake = snake.some(segment => segment.x === newFood.x && segment.y === newFood.y);
+        } while (isOnSnake);
+        return newFood;
+      }
+
+      function update() {
+        if (isPaused) return;
+        const head = {x: (snake[0].x + dx + 20) % 20, y: (snake[0].y + dy + 20) % 20};
+        for (let i = 1; i < snake.length; i++) if (snake[i].x === head.x && snake[i].y === head.y) { 
+          sfx.gameOver(); 
+          resetGame(); 
+          return; 
+        }
+        snake.unshift(head);
+        if (head.x === food.x && head.y === food.y) { 
+          score++; 
+          scoreVal.textContent = score;
+          updateHighScore(score);
+          sfx.eat();
+          food = generateValidFood(); 
+        }
+        else snake.pop();
+        draw();
+      }
+
+      function draw() {
+        ctx.fillStyle = '#000'; ctx.fillRect(0,0,400,400);
+        ctx.fillStyle = '#00ff3c';
+        snake.forEach(s => ctx.fillRect(s.x*20+1, s.y*20+1, 18, 18));
+        ctx.fillStyle = '#fff'; 
+        ctx.fillRect(food.x*20+1, food.y*20+1, 18, 18);
+      }
+
+      function resetGame() {
+        clearInterval(gameLoop);
+        snake = [{x: 10, y: 10}]; 
+        score = 0; 
+        scoreVal.textContent = '0';
+        dx = 1; 
+        dy = 0; 
+        isPaused = false;
+        food = generateValidFood();
+        gameLoop = setInterval(update, gameInterval);
+      }
+
+      // Управление клавиатурой
+      window.addEventListener('keydown', e => {
+        if(e.key === 'ArrowUp' && dy !== 1) { dx=0; dy=-1; e.preventDefault(); }
+        if(e.key === 'ArrowDown' && dy !== -1) { dx=0; dy=1; e.preventDefault(); }
+        if(e.key === 'ArrowLeft' && dx !== 1) { dx=-1; dy=0; e.preventDefault(); }
+        if(e.key === 'ArrowRight' && dx !== -1) { dx=1; dy=0; e.preventDefault(); }
+        if(e.key === ' ' || e.key === 'Space') { sfx.pause(); isPaused = !isPaused; e.preventDefault(); }
+        if(e.key === 'Escape' && modal.classList.contains('is-open')) { modal.classList.remove('is-open'); }
+      });
+
+      // Свайпы
+      let touchStartX = 0, touchStartY = 0;
+      
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        touchStartX = e.touches[0].clientX - rect.left;
+        touchStartY = e.touches[0].clientY - rect.top;
+      });
+      
+      canvas.addEventListener('touchmove', (e) => e.preventDefault());
+      
+      canvas.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const touchEndX = e.changedTouches[0].clientX - rect.left;
+        const touchEndY = e.changedTouches[0].clientY - rect.top;
+        
+        const deltaX = touchEndX - touchStartX;
+        const deltaY = touchEndY - touchStartY;
+        
+        if (Math.abs(deltaX) < 20 && Math.abs(deltaY) < 20) return;
+        
+        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+          if (deltaX > 0 && dx !== -1) { dx = 1; dy = 0; }
+          else if (deltaX < 0 && dx !== 1) { dx = -1; dy = 0; }
+        } else {
+          if (deltaY > 0 && dy !== -1) { dx = 0; dy = 1; }
+          else if (deltaY < 0 && dy !== 1) { dx = 0; dy = -1; }
+        }
+      });
+      
+      // Мышь
+      let mouseDown = false;
+      let mouseStartX = 0, mouseStartY = 0;
+      
+      canvas.addEventListener('mousedown', (e) => {
+        mouseDown = true;
+        const rect = canvas.getBoundingClientRect();
+        mouseStartX = e.clientX - rect.left;
+        mouseStartY = e.clientY - rect.top;
+        e.preventDefault();
+      });
+      
+      canvas.addEventListener('mouseup', (e) => {
+        if (!mouseDown) return;
+        mouseDown = false;
+        const rect = canvas.getBoundingClientRect();
+        const mouseEndX = e.clientX - rect.left;
+        const mouseEndY = e.clientY - rect.top;
+        
+        const deltaX = mouseEndX - mouseStartX;
+        const deltaY = mouseEndY - mouseStartY;
+        
+        if (Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10) return;
+        
+        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+          if (deltaX > 0 && dx !== -1) { dx = 1; dy = 0; }
+          else if (deltaX < 0 && dx !== 1) { dx = -1; dy = 0; }
+        } else {
+          if (deltaY > 0 && dy !== -1) { dx = 0; dy = 1; }
+          else if (deltaY < 0 && dy !== 1) { dx = 0; dy = -1; }
+        }
+      });
+      
+      canvas.addEventListener('mouseleave', () => { mouseDown = false; });
+
+      // Инициализация
+      updateMusicIcon();
+      resetGame();
+    })();
+  </script>
+</div>

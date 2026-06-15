@@ -1,0 +1,1374 @@
+<div class="sn-game" id="sn-game">
+  <div class="sn-game__bg-elements" id="js-bg-elements"></div>
+  <div class="sn-particles" id="js-particles"></div>
+
+  <div class="sn-container">
+    <header class="sn-header">
+      <button id="js-info-btn" class="sn-glass sn-btn-round" title="Info">i</button>
+      <button id="js-skins-btn" class="sn-glass sn-btn-round" title="Скины">🎨</button>
+      <h1 class="sn-title" id="sn-title">SNAKE</h1>
+      <button id="js-achievements-btn" class="sn-glass sn-btn-round" title="Достижения">🏆</button>
+      <button id="js-settings-btn" class="sn-glass sn-btn-round" title="Настройки">⚙️</button>
+    </header>
+
+    <main class="sn-main">
+      <canvas id="js-snake-canvas" width="400" height="400"></canvas>
+      <div class="sn-score">SCORE: <span id="js-score-val">0</span></div>
+      <div class="sn-record">РЕКОРД: <span id="js-record-val">0</span></div>
+    </main>
+
+    <footer class="sn-footer">
+      <div class="sn-glass sn-difficulty">
+        <button class="sn-diff-btn active" data-speed="180">ЛЕГКО</button>
+        <button class="sn-diff-btn" data-speed="100">НОРМ</button>
+        <button class="sn-diff-btn" data-speed="50">ХАРД</button>
+      </div>
+      <div class="sn-actions">
+        <button id="js-pause-btn" class="sn-glass sn-action-btn">ПАУЗА</button>
+        <button id="js-reset-btn" class="sn-glass sn-action-btn">ЗАНОВО</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Модальное окно информации -->
+  <div class="sn-modal" id="js-info-modal">
+    <div class="sn-modal-overlay"></div>
+    <div class="sn-glass sn-modal-content">
+      <h2 class="sn-accent">SNAKE v1.2 Web-Version</h2>
+      <div class="sn-version-warning">⚠️ НЕСТАБИЛЬНАЯ ВЕРСИЯ ⚠️</div>
+      <div class="sn-modal-body">
+        <div class="sn-left-align sn-dev-info">
+          <p>Developer: <strong>MolodoyTriple (a.k.a gothic rapper)</strong></p>
+          <p>Audio Engine: <strong>Native Web Audio API</strong></p>
+          <p>Label: <strong>AMBULANCE 99.2</strong></p>
+        </div>
+        
+        <div class="sn-controls-info">
+          <h3 class="sn-controls-title">🎮 УПРАВЛЕНИЕ</h3>
+          <div class="sn-controls-grid">
+            <div class="sn-control-item">
+              <span class="sn-control-key">↑ ↓ ← →</span>
+              <span class="sn-control-desc">Клавиши клавиатуры</span>
+            </div>
+            <div class="sn-control-item">
+              <span class="sn-control-key">👆 СВАЙПЫ</span>
+              <span class="sn-control-desc">Проведите по экрану</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="sn-feature-card">
+          <div class="sn-feature-badge">🔥 НОВИНКА</div>
+          <div class="sn-feature-content">
+            <div class="sn-feature-icon">🎨</div>
+            <div class="sn-feature-text sn-left-align">
+              <h4>КАСТОМИЗАЦИЯ</h4>
+              <p>6 скинов для змейки • 4 темы оформления</p>
+              <p class="sn-feature-small">🎵 Музыкальные треки временно деактивированы — ведутся работы</p>
+            </div>
+          </div>
+        </div>
+        
+        <a href="https://github.com/dev-molodoytriple/ai-snake-game" target="_blank" class="sn-github-btn" id="js-github-link">
+          <span>📦</span> GitHub Repository
+        </a>
+
+        <div class="sn-ai-credit">
+          Мини-игра сделана с использованием искусственного интеллекта <strong>DeepSeek</strong>
+        </div>
+      </div>
+      <button id="js-close-modal" class="sn-glass sn-action-btn">ЗАКРЫТЬ</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно скинов -->
+  <div class="sn-modal" id="js-skins-modal">
+    <div class="sn-modal-overlay"></div>
+    <div class="sn-glass sn-modal-content">
+      <h2 class="sn-accent">🎨 СКИНЫ ДЛЯ ЗМЕЙКИ</h2>
+      <div class="sn-skins-grid" id="js-skins-grid"></div>
+      <button id="js-close-skins" class="sn-glass sn-action-btn">ЗАКРЫТЬ</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно настроек -->
+  <div class="sn-modal" id="js-settings-modal">
+    <div class="sn-modal-overlay"></div>
+    <div class="sn-glass sn-modal-content">
+      <h2 class="sn-accent">⚙️ НАСТРОЙКИ</h2>
+      
+      <div class="sn-settings-section">
+        <h3 class="sn-settings-title">🔊 ЗВУК</h3>
+        <label class="sn-checkbox-label">
+          <input type="checkbox" id="js-sound-enabled" checked> Включить звук (музыка + эффекты)
+        </label>
+        <div class="sn-slider-container">
+          <span>🎵 Музыка</span>
+          <input type="range" id="js-music-volume" min="0" max="100" value="0" disabled>
+          <span id="js-music-vol-val">0%</span>
+        </div>
+        <div class="sn-slider-container">
+          <span>🎮 Эффекты</span>
+          <input type="range" id="js-sfx-volume" min="0" max="100" value="30">
+          <span id="js-sfx-vol-val">30%</span>
+        </div>
+        <p style="font-size:9px;opacity:0.6;text-align:center;margin:8px 0 0 0;">🎵 Музыкальные треки временно деактивированы — ведутся работы</p>
+      </div>
+
+      <div class="sn-settings-section">
+        <h3 class="sn-settings-title">🎵 МУЗЫКАЛЬНЫЕ ТРЕКИ</h3>
+        <div class="sn-tracks-grid" id="js-tracks-grid">
+          <div style="grid-column:1/-1;text-align:center;padding:15px;opacity:0.5;font-size:11px;">
+            🚧 Временно недоступно<br><small>Ведутся работы над музыкальным движком</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="sn-settings-section">
+        <h3 class="sn-settings-title">🎨 ТЕМА ОФОРМЛЕНИЯ</h3>
+        <div class="sn-themes-grid" id="js-themes-grid"></div>
+      </div>
+
+      <div class="sn-settings-section">
+        <h3 class="sn-settings-title">💾 СОХРАНЕНИЯ</h3>
+        <button id="js-export-save" class="sn-glass sn-small-btn">ЭКСПОРТ</button>
+        <button id="js-import-save" class="sn-glass sn-small-btn">ИМПОРТ</button>
+        <input type="file" id="js-import-file" style="display:none" accept=".json">
+      </div>
+
+      <button id="js-close-settings" class="sn-glass sn-action-btn">ЗАКРЫТЬ</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно достижений -->
+  <div class="sn-modal" id="js-achievements-modal">
+    <div class="sn-modal-overlay"></div>
+    <div class="sn-glass sn-modal-content">
+      <h2 class="sn-accent">🏆 ДОСТИЖЕНИЯ</h2>
+      <div class="sn-achievements-grid" id="js-achievements-grid"></div>
+      <button id="js-close-achievements" class="sn-glass sn-action-btn">ЗАКРЫТЬ</button>
+    </div>
+  </div>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Press+Start+2P&family=Share+Tech+Mono&family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    /* ========== CSS ПЕРЕМЕННЫЕ ========== */
+    :root {
+      --sn-bg: linear-gradient(125deg, #0a1a0a 0%, #000000 40%, #0a1a1a 100%);
+      --sn-text: #00ff3c;
+      --sn-text-secondary: #88ff88;
+      --sn-glass-bg: rgba(255,255,255,0.03);
+      --sn-glass-border: rgba(0,255,60,0.2);
+      --sn-title-color: #00ff3c;
+      --sn-title-shadow: 0 0 10px #00ff3c, 0 0 20px #00ff3c;
+      --sn-score-color: #00ff3c;
+      --sn-record-color: #88ff88;
+      --sn-diff-color: #ccc;
+      --sn-diff-active-color: #00ff3c;
+      --sn-diff-active-bg: rgba(0,255,60,0.2);
+      --sn-btn-color: #00ff3c;
+      --sn-btn-bg: rgba(0,0,0,0.4);
+      --sn-modal-bg: rgba(10,20,10,0.95);
+      --sn-modal-border: rgba(0,255,60,0.3);
+      --sn-modal-text: #00ff3c;
+      --sn-accent-color: #00ff3c;
+      --sn-accent-shadow: 0 0 10px #00ff3c;
+      --sn-settings-title-color: #00ff3c;
+      --sn-control-key-color: #00ff3c;
+      --sn-control-bg: rgba(0,255,60,0.04);
+      --sn-control-border: #00ff3c;
+      --sn-bg-circle-color: rgba(0, 255, 60, 0.15);
+      --sn-github-bg: rgba(0,255,60,0.1);
+      --sn-github-border: #00ff3c;
+      --sn-github-color: #00ff3c;
+      --sn-skin-bg: rgba(0,255,60,0.05);
+      --sn-skin-border: rgba(0,255,60,0.2);
+      --sn-skin-active-bg: rgba(0,255,60,0.2);
+      --sn-skin-active-border: #00ff3c;
+      --sn-skin-hover-bg: rgba(0,255,60,0.12);
+      --sn-settings-section-bg: rgba(255,255,255,0.04);
+      --sn-slider-color: #00ff3c;
+      --sn-small-btn-bg: rgba(0,255,60,0.1);
+      --sn-small-btn-border: rgba(0,255,60,0.4);
+      --sn-small-btn-color: #00ff3c;
+      --sn-small-btn-hover-bg: rgba(0,255,60,0.2);
+      --sn-feature-card-bg: linear-gradient(135deg, rgba(0,255,60,0.08) 0%, rgba(0,255,60,0.02) 100%);
+      --sn-feature-card-border: rgba(0,255,60,0.3);
+      --sn-feature-text-color: #00ff3c;
+      --sn-achievement-bg: rgba(255,215,0,0.05);
+      --sn-achievement-border: rgba(255,215,0,0.2);
+      --sn-achievement-unlocked-bg: rgba(255,215,0,0.12);
+      --sn-achievement-unlocked-border: #ffd700;
+      --sn-achievement-name-color: inherit;
+      --sn-achievement-desc-color: inherit;
+      --sn-controls-info-bg: rgba(0,0,0,0.25);
+      --sn-toast-bg: #0a0a0a;
+      --sn-toast-border: #ffd700;
+      --sn-toast-color: #fff;
+      --sn-cursor: default;
+      --sn-disabled-opacity: 0.4;
+      --sn-version-warning-bg: rgba(30,0,0,0.8);
+      --sn-version-warning-color: #ff4444;
+      --sn-version-warning-border: #ff4444;
+      --sn-ai-credit-color: #888;
+    }
+    
+    /* ========== ТЕМА КИБЕРПАНК (по умолчанию) ========== */
+    .sn-game[data-theme="cyber"] {
+      --sn-bg: linear-gradient(125deg, #0a1a0a 0%, #000000 40%, #0a1a1a 100%);
+      --sn-text: #00ff3c;
+      --sn-text-secondary: #88ff88;
+      --sn-glass-bg: rgba(255,255,255,0.03);
+      --sn-glass-border: rgba(0,255,60,0.2);
+      --sn-title-color: #00ff3c;
+      --sn-title-shadow: 0 0 10px #00ff3c, 0 0 20px #00ff3c;
+      --sn-score-color: #00ff3c;
+      --sn-record-color: #88ff88;
+      --sn-diff-color: #ccc;
+      --sn-diff-active-color: #00ff3c;
+      --sn-diff-active-bg: rgba(0,255,60,0.2);
+      --sn-btn-color: #00ff3c;
+      --sn-btn-bg: rgba(0,0,0,0.4);
+      --sn-modal-bg: rgba(10,20,10,0.95);
+      --sn-modal-border: rgba(0,255,60,0.3);
+      --sn-modal-text: #00ff3c;
+      --sn-accent-color: #00ff3c;
+      --sn-accent-shadow: 0 0 10px #00ff3c;
+      --sn-settings-title-color: #00ff3c;
+      --sn-control-key-color: #00ff3c;
+      --sn-control-bg: rgba(0,255,60,0.04);
+      --sn-control-border: #00ff3c;
+      --sn-bg-circle-color: rgba(0, 255, 60, 0.15);
+      --sn-github-bg: rgba(0,255,60,0.1);
+      --sn-github-border: #00ff3c;
+      --sn-github-color: #00ff3c;
+      --sn-skin-bg: rgba(0,255,60,0.05);
+      --sn-skin-border: rgba(0,255,60,0.2);
+      --sn-skin-active-bg: rgba(0,255,60,0.2);
+      --sn-skin-active-border: #00ff3c;
+      --sn-skin-hover-bg: rgba(0,255,60,0.12);
+      --sn-settings-section-bg: rgba(255,255,255,0.04);
+      --sn-slider-color: #00ff3c;
+      --sn-small-btn-bg: rgba(0,255,60,0.1);
+      --sn-small-btn-border: rgba(0,255,60,0.4);
+      --sn-small-btn-color: #00ff3c;
+      --sn-small-btn-hover-bg: rgba(0,255,60,0.2);
+      --sn-feature-card-bg: linear-gradient(135deg, rgba(0,255,60,0.08) 0%, rgba(0,255,60,0.02) 100%);
+      --sn-feature-card-border: rgba(0,255,60,0.3);
+      --sn-feature-text-color: #00ff3c;
+      --sn-achievement-bg: rgba(255,215,0,0.05);
+      --sn-achievement-border: rgba(255,215,0,0.2);
+      --sn-achievement-unlocked-bg: rgba(255,215,0,0.12);
+      --sn-achievement-unlocked-border: #ffd700;
+      --sn-achievement-name-color: inherit;
+      --sn-achievement-desc-color: inherit;
+      --sn-controls-info-bg: rgba(0,0,0,0.25);
+      --sn-toast-bg: #0a0a0a;
+      --sn-toast-border: #ffd700;
+      --sn-toast-color: #fff;
+      --sn-disabled-opacity: 0.4;
+      --sn-version-warning-bg: rgba(30,0,0,0.8);
+      --sn-version-warning-color: #ff4444;
+      --sn-version-warning-border: #ff4444;
+      --sn-ai-credit-color: #00ff3c;
+    }
+    
+    /* ========== ТЕМА ТЁМНАЯ ========== */
+    .sn-game[data-theme="dark"] {
+      --sn-bg: linear-gradient(135deg, #0a0a0f 0%, #050508 100%);
+      --sn-text: #88ffaa;
+      --sn-text-secondary: #aaffcc;
+      --sn-glass-bg: rgba(255,255,255,0.04);
+      --sn-glass-border: rgba(100,255,100,0.15);
+      --sn-title-color: #88ffaa;
+      --sn-title-shadow: 0 0 10px #44ff88;
+      --sn-score-color: #88ffaa;
+      --sn-record-color: #aaffcc;
+      --sn-diff-color: #aaa;
+      --sn-diff-active-color: #88ffaa;
+      --sn-diff-active-bg: rgba(136,255,170,0.15);
+      --sn-btn-color: #88ffaa;
+      --sn-btn-bg: rgba(0,0,0,0.5);
+      --sn-modal-bg: rgba(15,15,20,0.95);
+      --sn-modal-border: rgba(100,255,100,0.2);
+      --sn-modal-text: #88ffaa;
+      --sn-accent-color: #88ffaa;
+      --sn-accent-shadow: 0 0 8px #44ff88;
+      --sn-settings-title-color: #88ffaa;
+      --sn-control-key-color: #88ffaa;
+      --sn-control-bg: rgba(136,255,170,0.04);
+      --sn-control-border: #88ffaa;
+      --sn-bg-circle-color: rgba(100, 255, 100, 0.1);
+      --sn-github-bg: rgba(136,255,170,0.08);
+      --sn-github-border: #88ffaa;
+      --sn-github-color: #88ffaa;
+      --sn-skin-bg: rgba(136,255,170,0.05);
+      --sn-skin-border: rgba(136,255,170,0.2);
+      --sn-skin-active-bg: rgba(136,255,170,0.2);
+      --sn-skin-active-border: #88ffaa;
+      --sn-skin-hover-bg: rgba(136,255,170,0.12);
+      --sn-settings-section-bg: rgba(255,255,255,0.04);
+      --sn-slider-color: #88ffaa;
+      --sn-small-btn-bg: rgba(136,255,170,0.1);
+      --sn-small-btn-border: rgba(136,255,170,0.4);
+      --sn-small-btn-color: #88ffaa;
+      --sn-small-btn-hover-bg: rgba(136,255,170,0.2);
+      --sn-feature-card-bg: linear-gradient(135deg, rgba(136,255,170,0.08) 0%, rgba(136,255,170,0.02) 100%);
+      --sn-feature-card-border: rgba(136,255,170,0.3);
+      --sn-feature-text-color: #88ffaa;
+      --sn-achievement-bg: rgba(255,215,0,0.05);
+      --sn-achievement-border: rgba(255,215,0,0.2);
+      --sn-achievement-unlocked-bg: rgba(255,215,0,0.12);
+      --sn-achievement-unlocked-border: #ffd700;
+      --sn-achievement-name-color: inherit;
+      --sn-achievement-desc-color: inherit;
+      --sn-controls-info-bg: rgba(0,0,0,0.25);
+      --sn-toast-bg: #0a0a0a;
+      --sn-toast-border: #ffd700;
+      --sn-toast-color: #fff;
+      --sn-disabled-opacity: 0.4;
+      --sn-version-warning-bg: rgba(30,0,0,0.8);
+      --sn-version-warning-color: #ff6666;
+      --sn-version-warning-border: #ff6666;
+      --sn-ai-credit-color: #88ffaa;
+    }
+    
+    /* ========== ТЕМА СВЕТЛАЯ (тёмно-серый акцент) ========== */
+    .sn-game[data-theme="light"] {
+      --sn-bg: linear-gradient(135deg, #f0f2f5 0%, #e2e5ea 100%);
+      --sn-text: #3a3a3a;
+      --sn-text-secondary: #555555;
+      --sn-glass-bg: rgba(255,255,255,0.75);
+      --sn-glass-border: rgba(80,80,80,0.2);
+      --sn-title-color: #4a4a4a;
+      --sn-title-shadow: 0 0 8px rgba(100,100,100,0.3);
+      --sn-score-color: #4a4a4a;
+      --sn-record-color: #5a5a5a;
+      --sn-diff-color: #4a4a4a;
+      --sn-diff-active-color: #3a3a3a;
+      --sn-diff-active-bg: rgba(80,80,80,0.15);
+      --sn-btn-color: #4a4a4a;
+      --sn-btn-bg: rgba(255,255,255,0.7);
+      --sn-modal-bg: rgba(255,255,255,0.98);
+      --sn-modal-border: rgba(80,80,80,0.25);
+      --sn-modal-text: #3a3a3a;
+      --sn-accent-color: #4a4a4a;
+      --sn-accent-shadow: 0 0 6px rgba(100,100,100,0.2);
+      --sn-settings-title-color: #4a4a4a;
+      --sn-control-key-color: #4a4a4a;
+      --sn-control-bg: rgba(80,80,80,0.04);
+      --sn-control-border: #5a5a5a;
+      --sn-bg-circle-color: rgba(80, 80, 80, 0.1);
+      --sn-github-bg: rgba(80,80,80,0.08);
+      --sn-github-border: #5a5a5a;
+      --sn-github-color: #4a4a4a;
+      --sn-skin-bg: rgba(80,80,80,0.06);
+      --sn-skin-border: rgba(80,80,80,0.2);
+      --sn-skin-active-bg: rgba(80,80,80,0.15);
+      --sn-skin-active-border: #5a5a5a;
+      --sn-skin-hover-bg: rgba(80,80,80,0.12);
+      --sn-settings-section-bg: rgba(80,80,80,0.04);
+      --sn-slider-color: #5a5a5a;
+      --sn-small-btn-bg: rgba(80,80,80,0.08);
+      --sn-small-btn-border: rgba(80,80,80,0.4);
+      --sn-small-btn-color: #4a4a4a;
+      --sn-small-btn-hover-bg: rgba(80,80,80,0.15);
+      --sn-feature-card-bg: linear-gradient(135deg, rgba(80,80,80,0.08) 0%, rgba(80,80,80,0.02) 100%);
+      --sn-feature-card-border: rgba(80,80,80,0.3);
+      --sn-feature-text-color: #4a4a4a;
+      --sn-achievement-bg: rgba(180,160,0,0.08);
+      --sn-achievement-border: rgba(160,140,0,0.3);
+      --sn-achievement-unlocked-bg: rgba(180,160,0,0.18);
+      --sn-achievement-unlocked-border: #b8a000;
+      --sn-achievement-name-color: #3a3a3a;
+      --sn-achievement-desc-color: #5a5a5a;
+      --sn-controls-info-bg: rgba(80,80,80,0.05);
+      --sn-toast-bg: #ffffff;
+      --sn-toast-border: #b8a000;
+      --sn-toast-color: #3a3a3a;
+      --sn-disabled-opacity: 0.5;
+      --sn-version-warning-bg: rgba(255,220,220,0.9);
+      --sn-version-warning-color: #cc0000;
+      --sn-version-warning-border: #ffaaaa;
+      --sn-ai-credit-color: #4a4a4a;
+    }
+    
+    /* ========== ТЕМА МАТРИЦА ========== */
+    .sn-game[data-theme="matrix"] {
+      --sn-bg: #000000;
+      --sn-text: #00ff00;
+      --sn-text-secondary: #88ff88;
+      --sn-glass-bg: rgba(0,255,0,0.02);
+      --sn-glass-border: rgba(0,255,0,0.2);
+      --sn-title-color: #00ff00;
+      --sn-title-shadow: 0 0 10px #00ff00;
+      --sn-score-color: #00ff00;
+      --sn-record-color: #88ff88;
+      --sn-diff-color: #0a0;
+      --sn-diff-active-color: #0f0;
+      --sn-diff-active-bg: rgba(0,255,0,0.15);
+      --sn-btn-color: #0f0;
+      --sn-btn-bg: rgba(0,0,0,0.6);
+      --sn-modal-bg: rgba(0,15,0,0.95);
+      --sn-modal-border: rgba(0,255,0,0.3);
+      --sn-modal-text: #0f0;
+      --sn-accent-color: #0f0;
+      --sn-accent-shadow: 0 0 10px #0f0;
+      --sn-settings-title-color: #0f0;
+      --sn-control-key-color: #0f0;
+      --sn-control-bg: rgba(0,255,0,0.04);
+      --sn-control-border: #0f0;
+      --sn-bg-circle-color: rgba(0, 255, 0, 0.15);
+      --sn-github-bg: rgba(0,255,0,0.08);
+      --sn-github-border: #0f0;
+      --sn-github-color: #0f0;
+      --sn-skin-bg: rgba(0,255,0,0.05);
+      --sn-skin-border: rgba(0,255,0,0.2);
+      --sn-skin-active-bg: rgba(0,255,0,0.2);
+      --sn-skin-active-border: #0f0;
+      --sn-skin-hover-bg: rgba(0,255,0,0.12);
+      --sn-settings-section-bg: rgba(0,255,0,0.04);
+      --sn-slider-color: #0f0;
+      --sn-small-btn-bg: rgba(0,255,0,0.1);
+      --sn-small-btn-border: rgba(0,255,0,0.4);
+      --sn-small-btn-color: #0f0;
+      --sn-small-btn-hover-bg: rgba(0,255,0,0.2);
+      --sn-feature-card-bg: linear-gradient(135deg, rgba(0,255,0,0.08) 0%, rgba(0,255,0,0.02) 100%);
+      --sn-feature-card-border: rgba(0,255,0,0.3);
+      --sn-feature-text-color: #0f0;
+      --sn-achievement-bg: rgba(255,215,0,0.05);
+      --sn-achievement-border: rgba(255,215,0,0.2);
+      --sn-achievement-unlocked-bg: rgba(255,215,0,0.12);
+      --sn-achievement-unlocked-border: #ffd700;
+      --sn-achievement-name-color: inherit;
+      --sn-achievement-desc-color: inherit;
+      --sn-controls-info-bg: rgba(0,0,0,0.3);
+      --sn-toast-bg: #001a00;
+      --sn-toast-border: #0f0;
+      --sn-toast-color: #0f0;
+      --sn-disabled-opacity: 0.4;
+      --sn-version-warning-bg: rgba(0,30,0,0.8);
+      --sn-version-warning-color: #ff4444;
+      --sn-version-warning-border: #ff4444;
+      --sn-ai-credit-color: #00ff00;
+    }
+    
+    /* ========== ОБЩИЕ СТИЛИ ========== */
+    .sn-game, .sn-game * { box-sizing: border-box; }
+    .sn-game { 
+      width: 100%; 
+      min-height: 800px; 
+      padding: 40px 20px; 
+      font-family: 'Inter', 'Orbitron', 'Courier New', monospace; 
+      background: var(--sn-bg);
+      color: var(--sn-text);
+      transition: background 0.3s ease, color 0.2s ease;
+      overflow: hidden; 
+      display: flex; 
+      flex-direction: column; 
+      align-items: center; 
+      position: relative;
+      animation: gradientBG 8s ease infinite;
+    }
+    
+    .sn-title, .sn-action-btn, .sn-diff-btn, .sn-score, .sn-record, .sn-accent, .sn-settings-title, .sn-control-key, .sn-control-desc, .sn-feature-text h4, .sn-feature-text p {
+      font-family: 'Inter', 'Press Start 2P', 'Orbitron', monospace;
+    }
+    
+    @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    
+    .sn-title { font-size: 22px; margin: 0; letter-spacing: 3px; font-weight: 700; color: var(--sn-title-color); text-shadow: var(--sn-title-shadow); }
+    .sn-action-btn, .sn-diff-btn, .sn-score, .sn-record { text-transform: uppercase; letter-spacing: 2px; font-weight: 700; }
+    .sn-score { font-size: 18px; font-weight: bold; letter-spacing: 3px; text-align: center; margin-top: 10px; color: var(--sn-score-color); }
+    .sn-record { font-size: 12px; font-weight: normal; letter-spacing: 2px; text-align: center; margin-top: 5px; color: var(--sn-record-color); }
+    
+    .sn-game__bg-elements { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .sn-particles { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+    .particle { position: absolute; width: 2px; height: 2px; border-radius: 50%; opacity: 0; animation: particleFloat linear infinite; }
+    @keyframes particleFloat { 0% { transform: translateY(0) translateX(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-100vh) translateX(var(--dx, 50px)); opacity: 0; } }
+    
+    .sn-container { position: relative; z-index: 2; width: 100%; max-width: 400px; }
+    .sn-glass { 
+      backdrop-filter: blur(15px); border-radius: 33px; transition: all 0.2s ease; border: 1px solid var(--sn-glass-border);
+      background: var(--sn-glass-bg); color: var(--sn-text);
+    }
+    .sn-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; gap: 6px; flex-wrap: wrap; }
+    .sn-btn-round { width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; font-size: 18px; transition: 0.2s; border-radius: 50%; background: var(--sn-glass-bg); color: var(--sn-btn-color); }
+    .sn-btn-round:active { transform: scale(0.92); }
+    canvas { background: #000; border-radius: 20px; width: 100%; border: 3px solid #2a2a2a; cursor: pointer; touch-action: none; transition: box-shadow 0.15s ease; }
+    .sn-footer { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .sn-difficulty { display: flex; padding: 5px; gap: 5px; border-radius: 33px; }
+    .sn-diff-btn { flex: 1; padding: 10px; background: transparent; border: none; cursor: pointer; font-size: 11px; transition: 0.3s; font-weight: bold; border-radius: 28px; color: var(--sn-diff-color); }
+    .sn-diff-btn.active { color: var(--sn-diff-active-color); background: var(--sn-diff-active-bg); }
+    .sn-actions { display: flex; gap: 12px; }
+    .sn-action-btn { flex: 1; padding: 12px; border: none; cursor: pointer; transition: 0.2s; font-weight: bold; font-size: 13px; border-radius: 33px; color: var(--sn-btn-color); background: var(--sn-btn-bg); border: 1px solid var(--sn-glass-border); }
+    .sn-action-btn:active { transform: scale(0.97); }
+    
+    /* Предупреждение о нестабильной версии */
+    .sn-version-warning {
+      font-size: 7px;
+      text-align: center;
+      letter-spacing: 1px;
+      animation: blink 1.5s infinite;
+      padding: 5px 10px;
+      border-radius: 10px;
+      backdrop-filter: blur(4px);
+      background: var(--sn-version-warning-bg);
+      color: var(--sn-version-warning-color);
+      border: 1px solid var(--sn-version-warning-border);
+      font-family: 'Inter', 'Press Start 2P', 'Orbitron', monospace;
+      margin: 0;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    
+    /* Плашка DeepSeek */
+    .sn-ai-credit {
+      font-size: 10px;
+      text-align: center;
+      margin-top: 5px;
+      padding: 8px 0;
+      color: var(--sn-ai-credit-color);
+      font-family: 'Inter', 'Orbitron', monospace;
+      letter-spacing: 0.5px;
+      opacity: 0.85;
+    }
+    .sn-ai-credit strong {
+      color: var(--sn-accent-color);
+      font-weight: 700;
+    }
+    
+    /* Плашка новинки */
+    .sn-feature-card {
+      background: var(--sn-feature-card-bg);
+      border-radius: 20px;
+      padding: 15px;
+      margin: 15px 0;
+      border: 1px solid var(--sn-feature-card-border);
+      position: relative;
+      overflow: hidden;
+    }
+    .sn-feature-badge {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: #ff4444;
+      color: white;
+      font-size: 9px;
+      font-family: 'Press Start 2P', monospace;
+      padding: 4px 10px;
+      border-radius: 20px;
+      animation: badgePulse 1.5s infinite;
+      z-index: 1;
+      letter-spacing: 0.5px;
+      font-weight: normal;
+    }
+    @keyframes badgePulse {
+      0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(255,68,68,0.4); }
+      50% { opacity: 0.9; transform: scale(1.02); box-shadow: 0 0 0 4px rgba(255,68,68,0.2); }
+    }
+    .sn-feature-content { display: flex; gap: 12px; align-items: flex-start; }
+    .sn-feature-icon { font-size: 32px; filter: drop-shadow(0 0 5px rgba(100,100,100,0.5)); }
+    .sn-feature-text h4 { margin: 0 0 4px 0; font-size: 11px; color: var(--sn-feature-text-color); }
+    .sn-feature-text p { margin: 2px 0; font-size: 11px; opacity: 0.9; }
+    .sn-feature-small { font-size: 9px !important; opacity: 0.7 !important; margin-top: 4px !important; }
+    
+    /* Блок информации о разработчике */
+    .sn-dev-info {
+      margin-top: 15px;
+    }
+    
+    /* Кнопка GitHub */
+    .sn-github-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 12px; margin: 10px 0; border-radius: 33px; text-decoration: none;
+      font-weight: bold; font-size: 13px; transition: all 0.2s; border: 1px solid var(--sn-github-border);
+      background: var(--sn-github-bg); color: var(--sn-github-color); cursor: pointer;
+    }
+    .sn-github-btn:hover { transform: scale(1.02); filter: brightness(1.1); }
+    
+    /* Модальные окна */
+    .sn-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s ease; pointer-events: none; }
+    .sn-modal.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+    .sn-modal-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); z-index: -1; }
+    .sn-modal-content { 
+      position: relative; padding: 25px; text-align: center; width: 90%; max-width: 480px; max-height: 85vh; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 15px; margin: auto; transform: scale(0.9); transition: transform 0.3s ease; z-index: 1;
+      border-radius: 33px; backdrop-filter: blur(20px);
+      background: var(--sn-modal-bg); border: 1px solid var(--sn-modal-border); color: var(--sn-modal-text);
+    }
+    .sn-modal.is-open .sn-modal-content { transform: scale(1); }
+    .sn-accent { font-size: 16px; text-align: center; margin: 0; font-weight: 700; color: var(--sn-accent-color); text-shadow: var(--sn-accent-shadow); }
+    .sn-left-align { text-align: left; }
+    .sn-modal-body p { margin: 8px 0; font-size: 13px; }
+    
+    /* Сетки */
+    .sn-skins-grid, .sn-tracks-grid, .sn-themes-grid, .sn-achievements-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+    .sn-skin-item, .sn-track-item, .sn-theme-item { 
+      padding: 10px; border-radius: 20px; cursor: pointer; text-align: center; transition: 0.2s; font-size: 12px; font-weight: bold;
+      border: 1px solid var(--sn-skin-border); background: var(--sn-skin-bg); color: var(--sn-text);
+    }
+    .sn-skin-item.active, .sn-track-item.active, .sn-theme-item.active { 
+      background: var(--sn-skin-active-bg); border-color: var(--sn-skin-active-border); box-shadow: 0 0 12px var(--sn-skin-active-border);
+    }
+    .sn-skin-item:hover, .sn-track-item:hover, .sn-theme-item:hover { transform: scale(1.02); background: var(--sn-skin-hover-bg); }
+    
+    /* Настройки */
+    .sn-settings-section { padding: 12px; border-radius: 20px; margin-bottom: 5px; background: var(--sn-settings-section-bg); }
+    .sn-settings-title { font-size: 12px; margin-bottom: 10px; text-align: left; font-weight: 700; color: var(--sn-settings-title-color); }
+    .sn-checkbox-label { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; cursor: pointer; font-size: 12px; color: var(--sn-text); }
+    .sn-slider-container { display: flex; align-items: center; gap: 15px; margin-bottom: 12px; font-size: 12px; width: 100%; }
+    .sn-slider-container span:first-child { min-width: 65px; color: var(--sn-text); }
+    .sn-slider-container input { flex: 1; cursor: pointer; height: 4px; border-radius: 2px; max-width: 250px; accent-color: var(--sn-slider-color); }
+    .sn-slider-container input:disabled { opacity: var(--sn-disabled-opacity); cursor: not-allowed; }
+    .sn-slider-container span:last-child { min-width: 40px; text-align: right; color: var(--sn-text); }
+    .sn-small-btn { 
+      padding: 8px 14px; border-radius: 20px; cursor: pointer; margin: 4px; font-size: 11px; transition: 0.2s;
+      border: 1px solid var(--sn-small-btn-border); background: var(--sn-small-btn-bg); color: var(--sn-small-btn-color);
+    }
+    .sn-small-btn:hover { background: var(--sn-small-btn-hover-bg); }
+    
+    /* Достижения */
+    .sn-achievement-item { 
+      padding: 10px; border-radius: 18px; text-align: center; transition: 0.2s;
+      background: var(--sn-achievement-bg); border: 1px solid var(--sn-achievement-border);
+    }
+    .sn-achievement-item.locked { opacity: 0.5; filter: grayscale(0.4); }
+    .sn-achievement-item.unlocked { background: var(--sn-achievement-unlocked-bg); border-color: var(--sn-achievement-unlocked-border); }
+    .sn-achievement-name { font-weight: bold; font-size: 11px; margin-top: 5px; color: var(--sn-achievement-name-color); }
+    .sn-achievement-desc { font-size: 9px; opacity: 0.7; margin-top: 3px; color: var(--sn-achievement-desc-color); }
+    .sn-achievement-badge { font-size: 22px; margin-bottom: 3px; }
+    
+    /* Управление */
+    .sn-controls-info { margin-top: 8px; padding: 12px; border-radius: 15px; background: var(--sn-controls-info-bg); }
+    .sn-controls-title { font-size: 18px; margin-bottom: 12px; text-align: center; font-weight: 700; }
+    .sn-controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; text-align: left; }
+    .sn-control-item { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 8px; border-left: 2px solid var(--sn-control-border); background: var(--sn-control-bg); }
+    .sn-control-key { font-size: 10px; font-weight: bold; color: var(--sn-control-key-color); }
+    .sn-control-desc { font-size: 10px; opacity: 0.8; }
+    
+    /* Тряска канваса */
+    @keyframes shakeCanvas {
+      0% { transform: translate(0, 0); }
+      20% { transform: translate(3px, -2px); }
+      40% { transform: translate(-3px, 1px); }
+      60% { transform: translate(2px, 2px); }
+      80% { transform: translate(-1px, -1px); }
+      100% { transform: translate(0, 0); }
+    }
+    .sn-canvas-shake { animation: shakeCanvas 0.25s ease-out; }
+    
+    /* Toast уведомления */
+    .sn-toast { 
+      position: fixed; top: 20px; right: 20px; border-radius: 20px; padding: 16px 22px; z-index: 2000; 
+      animation: slideInOut 4s forwards; display: flex; gap: 14px; align-items: center; 
+      font-size: 14px; backdrop-filter: blur(10px); box-shadow: 0 0 12px rgba(255, 215, 0, 0.25), 0 0 25px rgba(255, 215, 0, 0.12);
+      font-family: 'Inter', 'Orbitron', monospace;
+      min-width: 260px;
+    }
+    .sn-toast::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 22px;
+      background: transparent;
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.3), 0 0 25px rgba(255, 215, 0, 0.15);
+      z-index: -1;
+      animation: glowPulse 2.5s ease-in-out infinite;
+    }
+    @keyframes slideInOut { 
+      0% { transform: translateX(120%); opacity: 0; } 
+      8% { transform: translateX(0); opacity: 1; } 
+      85% { transform: translateX(0); opacity: 1; } 
+      100% { transform: translateX(120%); opacity: 0; } 
+    }
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 0.8; }
+    }
+    .sn-toast .sn-toast-badge {
+      font-size: 36px;
+      filter: drop-shadow(0 0 4px rgba(255, 215, 0, 0.4));
+    }
+    .sn-toast .sn-toast-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .sn-toast .sn-toast-desc {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-top: 2px;
+    }
+    
+    /* Фоновые кольца */
+    .sn-bg-circle {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: floatRandom linear infinite;
+      border-color: var(--sn-bg-circle-color);
+    }
+    @keyframes floatRandom { 
+      0% { transform: translate(0, 0) rotate(0deg); } 
+      25% { transform: translate(var(--tx1, 30px), var(--ty1, -30px)) rotate(90deg); } 
+      50% { transform: translate(var(--tx2, -20px), var(--ty2, 40px)) rotate(180deg); } 
+      75% { transform: translate(var(--tx3, 40px), var(--ty3, -20px)) rotate(270deg); } 
+      100% { transform: translate(0, 0) rotate(360deg); } 
+    }
+    
+    @media (max-width: 600px) {
+      .sn-game { padding: 20px 12px; min-height: 600px; }
+      .sn-btn-round { width: 38px; height: 38px; font-size: 16px; }
+      .sn-title { font-size: 18px; }
+      .sn-modal-content { padding: 20px; max-width: 95%; }
+      .sn-skins-grid, .sn-tracks-grid, .sn-themes-grid, .sn-achievements-grid { grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); gap: 8px; }
+      .sn-toast { top: 10px; right: 10px; padding: 12px 16px; font-size: 12px; min-width: 220px; }
+      .sn-toast .sn-toast-badge { font-size: 28px; }
+      .sn-toast .sn-toast-title { font-size: 13px; }
+      .sn-toast .sn-toast-desc { font-size: 10px; }
+      .sn-feature-text h4 { font-size: 9px; }
+      .sn-feature-text p { font-size: 9px; }
+      .sn-feature-icon { font-size: 24px; }
+      .sn-slider-container span:first-child { min-width: 55px; font-size: 10px; }
+      .sn-slider-container input { max-width: 180px; }
+      .sn-skin-item, .sn-track-item, .sn-theme-item { font-size: 10px; padding: 8px; }
+      .sn-controls-title { font-size: 16px; }
+    }
+  </style>
+
+  <script>
+    (function() {
+      let currentSkin = localStorage.getItem('snakeSkin') || 'neon';
+      let currentTheme = localStorage.getItem('snakeTheme') || 'cyber';
+      let currentTrack = parseInt(localStorage.getItem('snakeTrack')) || 0;
+      let soundEnabled = localStorage.getItem('snakeSoundEnabled') !== 'false';
+      let musicVolume = parseInt(localStorage.getItem('snakeMusicVolume')) || 0;
+      let sfxVolume = parseInt(localStorage.getItem('snakeSfxVolume')) || 30;
+      
+      const skinColors = {
+        neon: '#00ff3c',
+        pink: '#ff44cc',
+        blue: '#44aaff',
+        purple: '#aa44ff',
+        red: '#ff3333',
+        gold: '#ffcc00'
+      };
+      
+      const skinOrder = ['neon', 'pink', 'blue', 'purple', 'red', 'gold'];
+      const skinNames = {
+        neon: '💚 НЕОН',
+        pink: '💗 КИСЛОТНЫЙ',
+        blue: '💙 ЛАЗЕРНЫЙ',
+        purple: '💜 ФАНТОМ',
+        red: '❤️ КРОВАВЫЙ',
+        gold: '👑 ЗОЛОТОЙ'
+      };
+      
+      const tracks = [
+        { name: '🌲 FOREST', tempo: 130, key: 'Am', rootNote: 57, scale: [0,2,3,5,7,8,10], bassPattern: [0,0,3,0,5,0,3,0], chordProgression: [0,5,3,4], arpStyle: 'upDown' },
+        { name: '🏙️ CITY', tempo: 110, key: 'Cm', rootNote: 48, scale: [0,2,3,5,7,8,10], bassPattern: [0,3,5,0,4,3,0,5], chordProgression: [0,4,5,3], arpStyle: 'random' },
+        { name: '🌌 SPACE', tempo: 90, key: 'Dm', rootNote: 50, scale: [0,2,3,5,7,8,10], bassPattern: [0,0,4,0,5,0,3,0], chordProgression: [0,3,5,0], arpStyle: 'up' },
+        { name: '⚡ NEON', tempo: 150, key: 'Em', rootNote: 52, scale: [0,2,3,5,7,8,10], bassPattern: [0,5,3,5,0,5,4,5], chordProgression: [0,5,3,4], arpStyle: 'downUp' }
+      ];
+      
+      let achievements = {
+        firstScore: { name: 'ПЕРВОЕ ОЧКО', desc: 'Съешь первую еду', unlocked: false, badge: '🍎' },
+        score10: { name: 'ДЕСЯТОК', desc: 'Набери 10 очков', unlocked: false, badge: '🎯' },
+        score50: { name: 'ПОЛВЕКА', desc: 'Набери 50 очков', unlocked: false, badge: '🌟' },
+        score100: { name: 'СТОЛЬНИК', desc: 'Набери 100 очков', unlocked: false, badge: '💎' },
+        length10: { name: 'ДЛИННЫЙ', desc: 'Достигни длины 10', unlocked: false, badge: '🐍' },
+        hardMode: { name: 'ХАРДКОР', desc: 'Пройди на сложности ХАРД', unlocked: false, badge: '⚡' },
+        noPause: { name: 'МАРАФОНЕЦ', desc: 'Набери 30 очков без паузы', unlocked: false, badge: '🏃' },
+        collector: { name: 'КОЛЛЕКЦИОНЕР', desc: 'Съешь 5 еды за одну сессию без перезапуска', unlocked: false, badge: '🥚' },
+        sprinter: { name: 'СПРИНТЕР', desc: 'Достигни скорости ХАРД и набери хотя бы 15 очков', unlocked: false, badge: '⚡' }
+      };
+      
+      let savedAchievements = localStorage.getItem('snakeAchievements');
+      if (savedAchievements) {
+        try { let loaded = JSON.parse(savedAchievements); Object.keys(loaded).forEach(key => { if (achievements[key]) achievements[key].unlocked = loaded[key].unlocked; }); } catch(e) {}
+      }
+      
+      function unlockAchievement(id) {
+        if (!achievements[id].unlocked) {
+          achievements[id].unlocked = true;
+          localStorage.setItem('snakeAchievements', JSON.stringify(achievements));
+          playAchievementSound();
+          showAchievementToast(achievements[id]);
+          return true;
+        }
+        return false;
+      }
+      
+      function playAchievementSound() {
+        if (!audioCtx || !soundEnabled) return;
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        try {
+          const now = audioCtx.currentTime;
+          // Мягкие ноты с плавным нарастанием
+          const notes = [523.25, 659.25, 783.99];
+          const durations = [0.3, 0.3, 0.6];
+          let timeOffset = 0;
+          
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            
+            const startTime = now + timeOffset;
+            const duration = durations[i];
+            
+            // Плавное нарастание и затухание
+            gain.gain.setValueAtTime(0.001, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.1 * (sfxVolume/100), startTime + 0.05);
+            gain.gain.setValueAtTime(0.1 * (sfxVolume/100), startTime + duration * 0.6);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+            
+            osc.connect(gain);
+            gain.connect(sfxGain);
+            osc.start(startTime);
+            osc.stop(startTime + duration);
+            
+            timeOffset += 0.2;
+          });
+        } catch(e) {
+          console.log('Achievement sound failed:', e);
+        }
+      }
+      
+      function showAchievementToast(ach) {
+        const existingToasts = document.querySelectorAll('.sn-toast');
+        existingToasts.forEach(t => t.remove());
+        
+        const toast = document.createElement('div');
+        toast.className = 'sn-toast';
+        const styles = getComputedStyle(document.getElementById('sn-game'));
+        const bgColor = styles.getPropertyValue('--sn-toast-bg').trim() || '#0a0a0a';
+        const borderColor = styles.getPropertyValue('--sn-toast-border').trim() || '#ffd700';
+        const textColor = styles.getPropertyValue('--sn-toast-color').trim() || '#fff';
+        
+        toast.style.cssText = `background:${bgColor};border:2px solid ${borderColor};color:${textColor};`;
+        toast.innerHTML = `
+          <span class="sn-toast-badge">${ach.badge}</span>
+          <div>
+            <div class="sn-toast-title">${ach.name}</div>
+            <div class="sn-toast-desc">${ach.desc}</div>
+          </div>
+        `;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3800);
+      }
+      
+      function applyTheme(theme) {
+        const gameDiv = document.getElementById('sn-game');
+        gameDiv.setAttribute('data-theme', theme);
+        localStorage.setItem('snakeTheme', theme);
+        currentTheme = theme;
+        updateCirclesColor();
+      }
+      
+      function updateCirclesColor() {
+        const circles = document.querySelectorAll('.sn-bg-circle');
+        const styles = getComputedStyle(document.getElementById('sn-game'));
+        const borderColor = styles.getPropertyValue('--sn-bg-circle-color').trim();
+        circles.forEach(circle => {
+          circle.style.borderColor = borderColor;
+        });
+      }
+      
+      let audioCtx = null;
+      let masterGain = null;
+      let sfxGain = null;
+      
+      function initAudio() {
+        if (!audioCtx) {
+          try {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            masterGain = audioCtx.createGain();
+            sfxGain = audioCtx.createGain();
+            sfxGain.connect(masterGain);
+            masterGain.connect(audioCtx.destination);
+            updateVolumes();
+          } catch(e) {
+            console.log('Audio init failed:', e);
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+      
+      function updateVolumes() {
+        if (sfxGain) {
+          sfxGain.gain.value = soundEnabled ? sfxVolume / 100 : 0;
+        }
+      }
+      
+      function playSfxTone(freqStart, freqEnd, duration, type, volume = 0.15) {
+        if (!audioCtx || !soundEnabled) return;
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        try {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freqStart, audioCtx.currentTime);
+          if (freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, audioCtx.currentTime + duration);
+          gain.gain.setValueAtTime(volume * (sfxVolume/100), audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(sfxGain);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch(e) {
+          console.log('SFX play failed:', e);
+        }
+      }
+      
+      function playGitHubSound() {
+        if (!audioCtx || !soundEnabled) return;
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        try {
+          const now = audioCtx.currentTime;
+          const notes = [440, 554, 659, 880];
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.1 * (sfxVolume/100), now + i * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.3);
+            osc.connect(gain);
+            gain.connect(sfxGain);
+            osc.start(now + i * 0.1);
+            osc.stop(now + i * 0.1 + 0.3);
+          });
+        } catch(e) {
+          console.log('GitHub sound failed:', e);
+        }
+      }
+      
+      const sfx = {
+        diff: () => playSfxTone(440, 660, 0.1, 'sine', 0.1),
+        pause: () => {
+          playSfxTone(520, 600, 0.2, 'sine', 0.08);
+          setTimeout(() => playSfxTone(600, 680, 0.2, 'sine', 0.08), 120);
+        },
+        reset: () => {
+          playSfxTone(350, 400, 0.25, 'sine', 0.08);
+          setTimeout(() => playSfxTone(400, 350, 0.25, 'sine', 0.06), 180);
+        },
+        ui: () => playSfxTone(700, 900, 0.06, 'sine', 0.07),
+        toggleSoundOn: () => {
+          playSfxTone(440, 660, 0.12, 'sine', 0.08);
+          setTimeout(() => playSfxTone(660, 880, 0.12, 'sine', 0.07), 100);
+        },
+        toggleSoundOff: () => {
+          playSfxTone(660, 440, 0.12, 'sine', 0.08);
+          setTimeout(() => playSfxTone(440, 330, 0.12, 'sine', 0.07), 100);
+        },
+        eat: () => {
+          playSfxTone(440, 880, 0.06, 'sine', 0.1);
+          setTimeout(() => playSfxTone(660, 1100, 0.06, 'sine', 0.08), 50);
+        },
+        gameOver: () => {
+          playSfxTone(120, 60, 0.5, 'sine', 0.15);
+          playSfxTone(400, 80, 0.4, 'sine', 0.07);
+        },
+        github: () => playGitHubSound()
+      };
+      
+      function initParticles() {
+        const container = document.getElementById('js-particles');
+        if (!container) return;
+        container.innerHTML = '';
+        for (let i = 0; i < 80; i++) {
+          const particle = document.createElement('div');
+          particle.className = 'particle';
+          particle.style.left = Math.random() * 100 + '%';
+          particle.style.animationDuration = 3 + Math.random() * 6 + 's';
+          particle.style.animationDelay = Math.random() * 12 + 's';
+          particle.style.setProperty('--dx', (Math.random() - 0.5) * 200 + 'px');
+          particle.style.background = `rgba(0, 255, 60, ${0.2 + Math.random() * 0.5})`;
+          container.appendChild(particle);
+        }
+      }
+      
+      function generateBackgroundCircles() {
+        const container = document.getElementById('js-bg-elements');
+        if (!container) return;
+        container.innerHTML = '';
+        const numCircles = 35 + Math.floor(Math.random() * 25);
+        const styles = getComputedStyle(document.getElementById('sn-game'));
+        const borderColor = styles.getPropertyValue('--sn-bg-circle-color').trim() || 'rgba(0, 255, 60, 0.15)';
+        
+        for (let i = 0; i < numCircles; i++) {
+          const circle = document.createElement('div');
+          circle.className = 'sn-bg-circle';
+          const size = 20 + Math.random() * 180;
+          circle.style.cssText = `
+            width: ${size}px; height: ${size}px;
+            left: ${Math.random() * 100}%; top: ${Math.random() * 100}%;
+            border: ${1 + Math.random() * 3}px solid ${borderColor};
+            animation-duration: ${15 + Math.random() * 25}s;
+            animation-delay: ${Math.random() * 10}s;
+            --tx1: ${(Math.random() - 0.5) * 80}px;
+            --ty1: ${(Math.random() - 0.5) * 80}px;
+            --tx2: ${(Math.random() - 0.5) * 80}px;
+            --ty2: ${(Math.random() - 0.5) * 80}px;
+            --tx3: ${(Math.random() - 0.5) * 80}px;
+            --ty3: ${(Math.random() - 0.5) * 80}px;
+          `;
+          container.appendChild(circle);
+        }
+      }
+      
+      let highScore = localStorage.getItem('snakeHighScore') ? parseInt(localStorage.getItem('snakeHighScore')) : 0;
+      const recordSpan = document.getElementById('js-record-val');
+      if (recordSpan) recordSpan.textContent = highScore;
+      
+      function updateHighScore(score) {
+        if (score > highScore) {
+          highScore = score;
+          localStorage.setItem('snakeHighScore', highScore);
+          if (recordSpan) recordSpan.textContent = highScore;
+          return true;
+        }
+        return false;
+      }
+      
+      function shakeCanvas() {
+        const canvasEl = document.getElementById('js-snake-canvas');
+        if (!canvasEl) return;
+        canvasEl.classList.remove('sn-canvas-shake');
+        void canvasEl.offsetWidth;
+        canvasEl.classList.add('sn-canvas-shake');
+      }
+      
+      function flashScreen() {
+        const canvasEl = document.getElementById('js-snake-canvas');
+        if (canvasEl) { canvasEl.style.boxShadow = '0 0 30px #00ff3c'; setTimeout(() => canvasEl.style.boxShadow = 'none', 120); }
+      }
+      
+      const canvas = document.getElementById('js-snake-canvas');
+      const ctx = canvas.getContext('2d');
+      const scoreVal = document.getElementById('js-score-val');
+      
+      let snake = [{x: 10, y: 10}], food = {x: 15, y: 15}, dx = 1, dy = 0, score = 0, gameInterval = 180, gameLoop, isPaused = false;
+      let trailPositions = [];
+      let noPauseCounter = 0;
+      let lastScore = 0;
+      let sessionEatCount = 0;
+      let hardModeActive = false;
+      
+      function generateValidFood() {
+        let newFood;
+        let isOnSnake;
+        do {
+          newFood = {x: Math.floor(Math.random()*20), y: Math.floor(Math.random()*20)};
+          isOnSnake = snake.some(segment => segment.x === newFood.x && segment.y === newFood.y);
+        } while (isOnSnake);
+        return newFood;
+      }
+      
+      function update() {
+        if (isPaused) return;
+        const head = {x: (snake[0].x + dx + 20) % 20, y: (snake[0].y + dy + 20) % 20};
+        for (let i = 1; i < snake.length; i++) if (snake[i].x === head.x && snake[i].y === head.y) { sfx.gameOver(); resetGame(); return; }
+        snake.unshift(head);
+        trailPositions.unshift({ x: head.x, y: head.y, age: 0.8 });
+        if (trailPositions.length > 15) trailPositions.pop();
+        
+        if (head.x === food.x && head.y === food.y) {
+          score++;
+          sessionEatCount++;
+          scoreVal.textContent = score;
+          updateHighScore(score);
+          sfx.eat();
+          flashScreen();
+          shakeCanvas();
+          food = generateValidFood();
+          
+          if (score === 1) unlockAchievement('firstScore');
+          if (score >= 10 && lastScore < 10) unlockAchievement('score10');
+          if (score >= 50 && lastScore < 50) unlockAchievement('score50');
+          if (score >= 100 && lastScore < 100) unlockAchievement('score100');
+          if (snake.length >= 10) unlockAchievement('length10');
+          if (sessionEatCount >= 5) unlockAchievement('collector');
+          
+          lastScore = score;
+          noPauseCounter++;
+          if (noPauseCounter >= 30 && !isPaused) unlockAchievement('noPause');
+        } else {
+          snake.pop();
+          trailPositions.pop();
+        }
+        
+        if (hardModeActive && score >= 15) unlockAchievement('sprinter');
+        
+        for (let i = 0; i < trailPositions.length; i++) {
+          trailPositions[i].age -= 0.05;
+          if (trailPositions[i].age <= 0) { trailPositions.splice(i,1); i--; }
+        }
+        draw();
+      }
+      
+      function draw() {
+        ctx.fillStyle = '#000'; ctx.fillRect(0,0,400,400);
+        for (let t of trailPositions) {
+          const alpha = Math.min(1, t.age * 1.2);
+          const color = skinColors[currentSkin];
+          const r = parseInt(color.slice(1,3),16);
+          const g = parseInt(color.slice(3,5),16);
+          const b = parseInt(color.slice(5,7),16);
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha * 0.35})`;
+          ctx.fillRect(t.x*20+2, t.y*20+2, 16, 16);
+        }
+        snake.forEach((s) => {
+          ctx.fillStyle = skinColors[currentSkin];
+          ctx.fillRect(s.x*20+1, s.y*20+1, 18, 18);
+        });
+        const pulseScale = 0.85 + Math.sin(Date.now() * 0.012) * 0.1;
+        const size = 18 * pulseScale;
+        const offset = (20 - size) / 2;
+        ctx.fillStyle = '#fff';
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = '#00ff3c';
+        ctx.fillRect(food.x*20+offset, food.y*20+offset, size, size);
+        ctx.shadowBlur = 0;
+      }
+      
+      function resetGame() {
+        clearInterval(gameLoop);
+        snake = [{x: 10, y: 10}];
+        score = 0;
+        lastScore = 0;
+        sessionEatCount = 0;
+        scoreVal.textContent = '0';
+        dx = 1; dy = 0;
+        isPaused = false;
+        noPauseCounter = 0;
+        trailPositions = [];
+        food = generateValidFood();
+        gameLoop = setInterval(update, gameInterval);
+      }
+      
+      const modal = document.getElementById('js-info-modal');
+      const skinsModal = document.getElementById('js-skins-modal');
+      const settingsModal = document.getElementById('js-settings-modal');
+      const achievementsModal = document.getElementById('js-achievements-modal');
+      
+      document.getElementById('js-info-btn').onclick = () => { initAudio(); sfx.ui(); modal.classList.add('is-open'); };
+      document.getElementById('js-close-modal').onclick = () => modal.classList.remove('is-open');
+      
+      document.getElementById('js-skins-btn').onclick = () => { initAudio(); sfx.ui(); skinsModal.classList.add('is-open'); renderSkins(); };
+      document.getElementById('js-close-skins').onclick = () => skinsModal.classList.remove('is-open');
+      
+      document.getElementById('js-settings-btn').onclick = () => { initAudio(); sfx.ui(); settingsModal.classList.add('is-open'); updateSettingsUI(); };
+      document.getElementById('js-close-settings').onclick = () => settingsModal.classList.remove('is-open');
+      
+      document.getElementById('js-achievements-btn').onclick = () => { initAudio(); renderAchievements(); achievementsModal.classList.add('is-open'); sfx.ui(); };
+      document.getElementById('js-close-achievements').onclick = () => achievementsModal.classList.remove('is-open');
+      
+      const githubLink = document.getElementById('js-github-link');
+      if (githubLink) {
+        githubLink.onclick = (e) => {
+          e.preventDefault();
+          initAudio();
+          sfx.github();
+          setTimeout(() => {
+            window.open('https://github.com/dev-molodoytriple/ai-snake-game', '_blank');
+          }, 200);
+        };
+      }
+      
+      document.querySelectorAll('.sn-modal-overlay').forEach(overlay => {
+        overlay.onclick = (e) => { if(e.target === overlay) overlay.parentElement.classList.remove('is-open'); };
+      });
+      
+      function renderSkins() {
+        const grid = document.getElementById('js-skins-grid');
+        grid.innerHTML = '';
+        skinOrder.forEach(skin => {
+          const item = document.createElement('div');
+          item.className = `sn-skin-item ${currentSkin === skin ? 'active' : ''}`;
+          item.textContent = skinNames[skin];
+          item.onclick = () => { currentSkin = skin; localStorage.setItem('snakeSkin', skin); renderSkins(); sfx.ui(); };
+          grid.appendChild(item);
+        });
+      }
+      
+      function updateSettingsUI() {
+        const soundCheckbox = document.getElementById('js-sound-enabled');
+        const sfxSlider = document.getElementById('js-sfx-volume');
+        const sfxVolVal = document.getElementById('js-sfx-vol-val');
+        const musicSlider = document.getElementById('js-music-volume');
+        const musicVolVal = document.getElementById('js-music-vol-val');
+        
+        if (soundCheckbox) soundCheckbox.checked = soundEnabled;
+        if (musicSlider) musicSlider.value = 0;
+        if (musicVolVal) musicVolVal.textContent = '0%';
+        if (sfxSlider) sfxSlider.value = sfxVolume;
+        if (sfxVolVal) sfxVolVal.textContent = sfxVolume + '%';
+        
+        const tracksGrid = document.getElementById('js-tracks-grid');
+        tracksGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:15px;opacity:0.5;font-size:11px;">🚧 Временно недоступно<br><small>Ведутся работы над музыкальным движком</small></div>';
+        
+        const themesGrid = document.getElementById('js-themes-grid');
+        themesGrid.innerHTML = '';
+        const themesList = { cyber: '💠 КИБЕРПАНК', dark: '🌙 ТЁМНАЯ', light: '☀️ СВЕТЛАЯ', matrix: '💚 МАТРИЦА' };
+        Object.entries(themesList).forEach(([theme, name]) => {
+          const item = document.createElement('div');
+          item.className = `sn-theme-item ${currentTheme === theme ? 'active' : ''}`;
+          item.textContent = name;
+          item.onclick = () => { applyTheme(theme); updateSettingsUI(); generateBackgroundCircles(); sfx.ui(); };
+          themesGrid.appendChild(item);
+        });
+      }
+      
+      function renderAchievements() {
+        const grid = document.getElementById('js-achievements-grid');
+        grid.innerHTML = '';
+        Object.entries(achievements).forEach(([id, ach]) => {
+          const item = document.createElement('div');
+          item.className = `sn-achievement-item ${ach.unlocked ? 'unlocked' : 'locked'}`;
+          item.innerHTML = `<div class="sn-achievement-badge">${ach.badge}</div>
+                           <div class="sn-achievement-name">${ach.name}</div>
+                           <div class="sn-achievement-desc">${ach.desc}</div>`;
+          grid.appendChild(item);
+        });
+      }
+      
+      // Инициализация звука при загрузке
+      initAudio();
+      
+      // Обработчик клика для активации аудио в браузерах
+      document.addEventListener('click', function() {
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }, { once: false });
+      
+      document.getElementById('js-sound-enabled').onchange = (e) => {
+        soundEnabled = e.target.checked;
+        localStorage.setItem('snakeSoundEnabled', soundEnabled);
+        if (soundEnabled) {
+          initAudio();
+          sfx.toggleSoundOn();
+        } else {
+          sfx.toggleSoundOff();
+        }
+        updateVolumes();
+      };
+      
+      document.getElementById('js-music-volume').oninput = (e) => {
+        e.target.value = 0;
+        document.getElementById('js-music-vol-val').textContent = '0%';
+      };
+      
+      document.getElementById('js-sfx-volume').oninput = (e) => {
+        sfxVolume = parseInt(e.target.value);
+        document.getElementById('js-sfx-vol-val').textContent = sfxVolume + '%';
+        localStorage.setItem('snakeSfxVolume', sfxVolume);
+        updateVolumes();
+      };
+      
+      document.getElementById('js-export-save').onclick = () => {
+        initAudio();
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const dateStr = `${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+        const filename = `snakegame${dateStr}.json`;
+        
+        const saveData = { highScore: highScore, achievements: achievements, skin: currentSkin, theme: currentTheme, version: '1.2', date: now.toISOString() };
+        const blob = new Blob([JSON.stringify(saveData, null, 2)], {type: 'application/json'});
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(link.href);
+        sfx.ui();
+      };
+      
+      document.getElementById('js-import-save').onclick = () => { document.getElementById('js-import-file').click(); };
+      document.getElementById('js-import-file').onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (data.highScore !== undefined) { highScore = data.highScore; localStorage.setItem('snakeHighScore', highScore); if (recordSpan) recordSpan.textContent = highScore; }
+            if (data.achievements) { Object.keys(data.achievements).forEach(key => { if (achievements[key]) achievements[key].unlocked = data.achievements[key].unlocked; }); localStorage.setItem('snakeAchievements', JSON.stringify(achievements)); }
+            if (data.skin) { currentSkin = data.skin; localStorage.setItem('snakeSkin', currentSkin); renderSkins(); }
+            if (data.theme) { applyTheme(data.theme); generateBackgroundCircles(); updateSettingsUI(); }
+            sfx.ui();
+            alert('Импорт выполнен успешно!');
+          } catch(err) { alert('Ошибка импорта'); }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      };
+      
+      document.getElementById('js-pause-btn').onclick = () => { initAudio(); sfx.pause(); isPaused = !isPaused; };
+      document.getElementById('js-reset-btn').onclick = () => { initAudio(); sfx.reset(); resetGame(); };
+      
+      document.querySelectorAll('.sn-diff-btn').forEach(btn => {
+        btn.onclick = () => {
+          initAudio();
+          sfx.diff();
+          document.querySelectorAll('.sn-diff-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          gameInterval = parseInt(btn.dataset.speed);
+          hardModeActive = gameInterval === 50;
+          if (hardModeActive) unlockAchievement('hardMode');
+          resetGame();
+        };
+      });
+      
+      window.addEventListener('keydown', e => {
+        if(e.key === 'ArrowUp' && dy !== 1) { dx=0; dy=-1; e.preventDefault(); }
+        if(e.key === 'ArrowDown' && dy !== -1) { dx=0; dy=1; e.preventDefault(); }
+        if(e.key === 'ArrowLeft' && dx !== 1) { dx=-1; dy=0; e.preventDefault(); }
+        if(e.key === 'ArrowRight' && dx !== -1) { dx=1; dy=0; e.preventDefault(); }
+        if(e.key === ' ' || e.key === 'Space') { initAudio(); sfx.pause(); isPaused = !isPaused; e.preventDefault(); }
+        if(e.key === 'Escape') { [modal, skinsModal, settingsModal, achievementsModal].forEach(m => m.classList.remove('is-open')); }
+      });
+      
+      let touchStartX = 0, touchStartY = 0;
+      canvas.addEventListener('touchstart', (e) => { e.preventDefault(); const rect = canvas.getBoundingClientRect(); touchStartX = e.touches[0].clientX - rect.left; touchStartY = e.touches[0].clientY - rect.top; });
+      canvas.addEventListener('touchmove', (e) => e.preventDefault());
+      canvas.addEventListener('touchend', (e) => {
+        e.preventDefault(); const rect = canvas.getBoundingClientRect(); const touchEndX = e.changedTouches[0].clientX - rect.left; const touchEndY = e.changedTouches[0].clientY - rect.top;
+        const deltaX = touchEndX - touchStartX; const deltaY = touchEndY - touchStartY;
+        if (Math.abs(deltaX) < 20 && Math.abs(deltaY) < 20) return;
+        if (Math.abs(deltaX) > Math.abs(deltaY)) { if (deltaX > 0 && dx !== -1) { dx = 1; dy = 0; } else if (deltaX < 0 && dx !== 1) { dx = -1; dy = 0; } }
+        else { if (deltaY > 0 && dy !== -1) { dx = 0; dy = 1; } else if (deltaY < 0 && dy !== 1) { dx = 0; dy = -1; } }
+      });
+      
+      let mouseDown = false, mouseStartX = 0, mouseStartY = 0;
+      canvas.addEventListener('mousedown', (e) => { mouseDown = true; const rect = canvas.getBoundingClientRect(); mouseStartX = e.clientX - rect.left; mouseStartY = e.clientY - rect.top; e.preventDefault(); });
+      canvas.addEventListener('mouseup', (e) => {
+        if (!mouseDown) return; mouseDown = false; const rect = canvas.getBoundingClientRect(); const mouseEndX = e.clientX - rect.left; const mouseEndY = e.clientY - rect.top;
+        const deltaX = mouseEndX - mouseStartX; const deltaY = mouseEndY - mouseStartY;
+        if (Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10) return;
+        if (Math.abs(deltaX) > Math.abs(deltaY)) { if (deltaX > 0 && dx !== -1) { dx = 1; dy = 0; } else if (deltaX < 0 && dx !== 1) { dx = -1; dy = 0; } }
+        else { if (deltaY > 0 && dy !== -1) { dx = 0; dy = 1; } else if (deltaY < 0 && dy !== 1) { dx = 0; dy = -1; } }
+      });
+      canvas.addEventListener('mouseleave', () => { mouseDown = false; });
+      
+      document.addEventListener('visibilitychange', () => { if (document.hidden && !isPaused) { isPaused = true; sfx.pause(); } });
+      
+      applyTheme(currentTheme);
+      initParticles();
+      generateBackgroundCircles();
+      resetGame();
+    })();
+  </script>
+</div>
